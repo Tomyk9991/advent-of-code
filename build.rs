@@ -1,7 +1,7 @@
 use std::{fs};
 
 fn main() {
-    let year = 2025;
+    let year = 2026;
     let day_folder = format!("./src/year{}/", year);
 
     let num_days = fs::read_dir(&day_folder)
