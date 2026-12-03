@@ -17,6 +17,7 @@ impl FromStr for Day {
     }
 }
 
+
 impl crate::aoc::Day for Day {
     type Output = i32;
 

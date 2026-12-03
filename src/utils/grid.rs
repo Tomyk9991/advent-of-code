@@ -207,6 +207,14 @@ impl<T: Clone> Grid<T> {
             None
         }
     }
+
+    pub fn get_unbound(&self, coord: (isize, isize)) -> Option<&T> {
+        if self.in_bounds(coord.0, coord.1) {
+            Some(&self.data[(coord.1 as usize) * self.width + (coord.0 as usize)])
+        } else {
+            None
+        }
+    }
 }
 
 
