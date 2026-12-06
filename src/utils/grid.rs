@@ -1,5 +1,5 @@
 use std::fmt::{Debug, Display, Formatter};
-use std::ops::{Add, Index, IndexMut};
+use std::ops::{Add, Index, IndexMut, Mul, Sub};
 use std::slice::Iter;
 use thiserror::Error;
 
@@ -234,7 +234,7 @@ impl<T> IndexMut<(usize, usize)> for Grid<T> {
 
 pub type Coord = (usize, usize);
 
-#[derive(Debug, Default, Clone, Eq, PartialEq, Hash)]
+#[derive(Debug, Default, Clone, Copy, Eq, PartialEq, Hash)]
 pub struct Vec2 {
     pub x: isize,
     pub y: isize
@@ -245,6 +245,12 @@ pub struct Vec3 {
     pub x: i64,
     pub y: i64,
     pub z: i64,
+}
+
+impl From<Vec2> for Coord {
+    fn from(value: Vec2) -> Self {
+        (value.x as usize, value.y as usize)
+    }
 }
 
 impl Vec3 {
@@ -296,6 +302,25 @@ impl Vec2 {
         Vec2 {
             x,
             y
+        }
+    }
+}
+
+impl Mul<i32> for Vec2 {
+    type Output = Vec2;
+
+    fn mul(self, rhs: i32) -> Self::Output {
+        Vec2::new(self.x * rhs as isize, self.y * rhs as isize)
+    }
+}
+
+impl Sub for Vec2 {
+    type Output = Vec2;
+
+    fn sub(self, rhs: Self) -> Self::Output {
+        Vec2 {
+            x: self.x - rhs.x,
+            y: self.y - rhs.y
         }
     }
 }

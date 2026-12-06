@@ -2,6 +2,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::str::FromStr;
 use itertools::Itertools;
+use crate::aoc::Error;
 
 #[derive(Default, Clone, Debug)]
 pub struct Day {
@@ -69,16 +70,16 @@ impl crate::aoc::Day for Day {
 76", 193050)]
     }
 
-    fn solution1(&mut self) -> anyhow::Result<Self::Output> {
+    fn solution1(&mut self) -> Result<Self::Output, Error> {
         solve(|a, b| b.1.cmp(a.1), &self.ids.iter().map(|x| *x as i32).collect::<Vec<_>>())
     }
 
-    fn solution2(&mut self) -> anyhow::Result<Self::Output> {
+    fn solution2(&mut self) -> Result<Self::Output, Error> {
         solve(|a, b| a.1.cmp(b.1), &self.ids.iter().map(|x| *x as i32).collect::<Vec<_>>())
     }
 }
 
-fn solve<F>(ordering: F, ids: &[i32]) -> anyhow::Result<i32>
+fn solve<F>(ordering: F, ids: &[i32]) -> Result<i32, Error>
     where  F: FnMut(&(&i32, &u32), &(&i32, &u32)) -> Ordering {
     let mut hashmap: HashMap<i32, u32> = HashMap::new();
 

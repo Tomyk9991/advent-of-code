@@ -1,4 +1,5 @@
 use std::str::FromStr;
+use crate::aoc::Error;
 
 #[derive(Default, Clone, Debug)]
 pub struct Day {
@@ -39,7 +40,7 @@ impl crate::aoc::Day for Day {
         ]
     }
 
-    fn solution1(&mut self) -> anyhow::Result<Self::Output> {
+    fn solution1(&mut self) -> Result<Self::Output, Error> {
         let mut counter = 0;
         let mut current_index = 0;
 
@@ -55,7 +56,7 @@ impl crate::aoc::Day for Day {
         Ok(counter as i32)
     }
 
-    fn solution2(&mut self) -> anyhow::Result<Self::Output> {
+    fn solution2(&mut self) -> Result<Self::Output, Error> {
         let furthest = self.program.iter().map(|&n| 6 - match n {
             'r' => 6,
             'o' => 1,

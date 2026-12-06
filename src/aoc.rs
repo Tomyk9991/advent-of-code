@@ -1,6 +1,7 @@
 use std::fmt::{Debug, Display, Formatter};
 use std::num::ParseIntError;
 use std::str::FromStr;
+use crate::aoc;
 
 pub trait Day: Default + FromStr + Clone + Sized {
     type Output: Display + Debug;
@@ -11,7 +12,7 @@ pub trait Day: Default + FromStr + Clone + Sized {
     fn after_test_1(&mut self) { }
     fn after_test_2(&mut self) { }
 
-    fn test_1(&self) -> anyhow::Result<()> where <Self as FromStr>::Err: std::error::Error, <Self as FromStr>::Err: Send, <Self as FromStr>::Err: Sync, <Self as FromStr>::Err: 'static {
+    fn test_1(&self) -> Result<(), Error> where <Self as FromStr>::Err: std::error::Error, <Self as FromStr>::Err: Send, <Self as FromStr>::Err: Sync, <Self as FromStr>::Err: 'static, aoc::Error: From<<Self as FromStr>::Err> {
         for (test_case, result) in Self::test_cases_1() {
             let mut day = Self::from_str(test_case)?;
             assert_eq!(format!("{}", day.solution1()?), format!("{}", result))
@@ -20,7 +21,7 @@ pub trait Day: Default + FromStr + Clone + Sized {
         Ok(())
     }
 
-    fn test_2(&self) -> anyhow::Result<()> where <Self as FromStr>::Err: std::error::Error, <Self as FromStr>::Err: Send, <Self as FromStr>::Err: Sync, <Self as FromStr>::Err: 'static {
+    fn test_2(&self) -> Result<(), Error> where <Self as FromStr>::Err: std::error::Error, <Self as FromStr>::Err: Send, <Self as FromStr>::Err: Sync, <Self as FromStr>::Err: 'static, aoc::Error: From<<Self as FromStr>::Err> {
         for (test_case, result) in Self::test_cases_2() {
             let mut day = Self::from_str(test_case)?;
             assert_eq!(format!("{}", day.solution2()?), format!("{}", result))
@@ -29,8 +30,8 @@ pub trait Day: Default + FromStr + Clone + Sized {
         Ok(())
     }
 
-    fn solution1(&mut self) -> anyhow::Result<Self::Output>;
-    fn solution2(&mut self) -> anyhow::Result<Self::Output>;
+    fn solution1(&mut self) -> Result<Self::Output, Error>;
+    fn solution2(&mut self) -> Result<Self::Output, Error>;
 }
 
 
@@ -41,6 +42,8 @@ pub enum Error {
     GridError(crate::utils::grid::Error),
     NoSolutionFound
 }
+
+impl std::error::Error for Error {}
 
 impl From<crate::utils::grid::Error> for Error {
     fn from(value: crate::utils::grid::Error) -> Self {
@@ -69,5 +72,3 @@ impl Display for Error {
         })
     }
 }
-
-impl std::error::Error for Error { }

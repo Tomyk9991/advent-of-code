@@ -1,5 +1,6 @@
 use crate::utils::grid::Grid;
 use std::str::FromStr;
+use crate::aoc::Error;
 
 #[derive(Default, Clone, Debug)]
 pub struct Day {
@@ -170,11 +171,11 @@ impl crate::aoc::Day for Day {
         ]
     }
 
-    fn solution1(&mut self) -> anyhow::Result<Self::Output> {
+    fn solution1(&mut self) -> Result<Self::Output, Error> {
         Ok(trees(&self.grid, 0).len() as i32)
     }
 
-    fn solution2(&mut self) -> anyhow::Result<Self::Output> {
+    fn solution2(&mut self) -> Result<Self::Output, Error> {
         Ok(trees(&self.grid, self.grid.width.max(self.grid.height) - 1).len() as i32)
     }
 }

@@ -1,4 +1,5 @@
 use std::str::FromStr;
+use crate::aoc::Error;
 
 #[derive(Debug, Clone, Copy)]
 enum Instruction {
@@ -46,16 +47,16 @@ impl crate::aoc::Day for Day {
         vec![("[9] [*9] [/2] [1->9] [oct] [bksp]", 35332647)]
     }
 
-    fn solution1(&mut self) -> anyhow::Result<Self::Output> {
+    fn solution1(&mut self) -> Result<Self::Output, Error> {
         instruct(&self.instruction, |_, presses| presses < 3)
     }
 
-    fn solution2(&mut self) -> anyhow::Result<Self::Output> {
+    fn solution2(&mut self) -> Result<Self::Output, Error> {
         instruct(&self.instruction, |number, _| number < 10000)
     }
 }
 
-fn instruct(instructions: &[Instruction], allowed: fn(i32, u32) -> bool) -> anyhow::Result<i32> {
+fn instruct(instructions: &[Instruction], allowed: fn(i32, u32) -> bool) -> Result<i32, Error> {
     let mut todo = vec![(0, 0); 10001];
     let mut seen = vec![false; 10001];
     let mut head = 0;
@@ -79,7 +80,7 @@ fn instruct(instructions: &[Instruction], allowed: fn(i32, u32) -> bool) -> anyh
     Ok(todo[..tail].iter().map(|&(number, _)| number).sum())
 }
 
-fn operation(value: i32, instruction: &Instruction) -> anyhow::Result<i32> {
+fn operation(value: i32, instruction: &Instruction) -> Result<i32, Error> {
     let result = match instruction {
         Instruction::Append(append) => value.to_string()
             .chars()

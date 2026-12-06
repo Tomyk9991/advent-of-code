@@ -1,4 +1,5 @@
 use std::str::FromStr;
+use crate::aoc::Error;
 
 #[derive(Default, Clone, Debug)]
 pub struct Day {
@@ -39,13 +40,13 @@ o??v???y
         vec![("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r", 16)]
     }
 
-    fn solution1(&mut self) -> anyhow::Result<Self::Output> {
+    fn solution1(&mut self) -> Result<Self::Output, Error> {
         Ok(self.barcodes.iter().fold(0, |acc, barcode| {
             acc + is_repeating_with_size(barcode)
         }))
     }
 
-    fn solution2(&mut self) -> anyhow::Result<Self::Output> {
+    fn solution2(&mut self) -> Result<Self::Output, Error> {
         let barcode = self.barcodes.iter().map(|a| a.as_str()).collect::<String>();
         Ok(is_repeating_with_size(&barcode))
     }
