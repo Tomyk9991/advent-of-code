@@ -31,7 +31,6 @@ impl FromStr for Day {
             .collect::<Result<Vec<_>, _>>()?;
     }
 }
-†
 
 impl crate::aoc::Day for Day {
     type Output = String;
