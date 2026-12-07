@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Debug;
 
 use num::rational::Ratio;
@@ -12,6 +12,8 @@ pub enum LinearSystemError {
     EmptyEquation,
     #[error("cannot solve a system without variables")]
     EmptySystem,
+    #[error("unknown variable `{0}`")]
+    UnknownVariable(String),
 }
 
 /// Exact solution values for all variables that are uniquely determined.
@@ -298,6 +300,85 @@ where
         self.variables.len()
     }
 
+    /// Solves only the connected component containing `variable`.
+    ///
+    /// This is useful when the complete input contains unrelated equations
+    /// and only one variable is of interest. The returned solution contains
+    /// only the variables of that component.
+    pub fn solve_for(&self, variable: &str) -> Result<Solution<T>, LinearSystemError> {
+        let target = *self
+            .variable_indices
+            .get(variable)
+            .ok_or_else(|| LinearSystemError::UnknownVariable(variable.to_string()))?;
+
+        // A contradictory equation without variables belongs to no component,
+        // but still makes the complete system unsolvable.
+        if self
+            .coefficients
+            .iter()
+            .zip(self.right_hand_sides.iter())
+            .any(|(row, right_hand_side)| {
+                row.iter().all(Zero::is_zero) && !right_hand_side.is_zero()
+            })
+        {
+            return Ok(Solution::NoSolution);
+        }
+
+        let mut adjacency = vec![Vec::new(); self.variables.len()];
+        for row in &self.coefficients {
+            let variables: Vec<usize> = row
+                .iter()
+                .enumerate()
+                .filter_map(|(index, coefficient)| (!coefficient.is_zero()).then_some(index))
+                .collect();
+
+            for i in 0..variables.len() {
+                for j in i + 1..variables.len() {
+                    let first = variables[i];
+                    let second = variables[j];
+                    adjacency[first].push(second);
+                    adjacency[second].push(first);
+                }
+            }
+        }
+
+        let mut component = HashSet::new();
+        let mut stack = vec![target];
+        while let Some(identifier) = stack.pop() {
+            if component.insert(identifier) {
+                stack.extend(adjacency[identifier].iter().copied());
+            }
+        }
+
+        let mut component_variables: Vec<usize> = component.into_iter().collect();
+        component_variables.sort_unstable();
+
+        let mut local_index = vec![None; self.variables.len()];
+        let mut subsystem = LinearSystem::new();
+        for (local, global) in component_variables.iter().copied().enumerate() {
+            local_index[global] = Some(local);
+            subsystem.add_variable(self.variables[global].clone());
+        }
+
+        for (row, right_hand_side) in self.coefficients.iter().zip(self.right_hand_sides.iter()) {
+            let terms: Vec<(String, T)> = row
+                .iter()
+                .enumerate()
+                .filter(|(_, coefficient)| !coefficient.is_zero())
+                .filter_map(|(global, coefficient)| {
+                    local_index[global]
+                        .map(|local| (subsystem.variables[local].clone(), coefficient.clone()))
+                })
+                .collect();
+
+            if !terms.is_empty() {
+                subsystem.add_equation(terms, right_hand_side.clone())?;
+            }
+        }
+
+        subsystem.solve()
+    }
+
     /// Solves the system using Gauss-Jordan elimination.
     pub fn solve(&self) -> Result<Solution<T>, LinearSystemError> {
         if self.variables.is_empty() {
@@ -554,6 +635,55 @@ mod tests {
         assert_eq!(solution.get("A"), None);
         assert_eq!(solution.free_variables(), Some(&["B".to_string()][..]));
         Ok(())
+    }
+
+    #[test]
+    fn solve_for_ignores_unrelated_components() -> Result<(), LinearSystemError> {
+        let mut system = TestSystem::new();
+
+        system.equation().with("x", 1).equals(5)?;
+        system.equation().with("unrelated_a", 1).equals(1)?;
+        system
+            .equation()
+            .with("unrelated_b", 2)
+            .with("unrelated_a", -1)
+            .equals(0)?;
+
+        let solution = system.solve_for("x")?;
+
+        assert!(solution.is_unique());
+        assert_eq!(solution.get_integer("x"), Some(5));
+        assert_eq!(solution.get("unrelated_a"), None);
+        Ok(())
+    }
+
+    #[test]
+    fn solve_for_keeps_fixed_x_in_underdetermined_component() -> Result<(), LinearSystemError> {
+        let mut system = TestSystem::new();
+
+        system.equation().with("X", 1).equals(5)?;
+        system
+            .equation()
+            .with("A", 2)
+            .with("X", -1)
+            .with("B", -1)
+            .equals(0)?;
+
+        let solution = system.solve_for("X")?;
+
+        assert!(solution.is_underdetermined());
+        assert_eq!(solution.get_integer("X"), Some(5));
+        Ok(())
+    }
+
+    #[test]
+    fn reports_unknown_variable() {
+        let system = TestSystem::new();
+
+        assert_eq!(
+            system.solve_for("missing"),
+            Err(LinearSystemError::UnknownVariable("missing".to_string()))
+        );
     }
 
     #[test]

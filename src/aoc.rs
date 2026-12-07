@@ -40,6 +40,7 @@ pub trait Day: Default + FromStr + Clone + Sized {
 pub enum Error {
     Parse(String),
     GridError(crate::utils::grid::Error),
+    LinearSystemError(crate::utils::linear_system::LinearSystemError),
     NoSolutionFound
 }
 
@@ -48,6 +49,12 @@ impl std::error::Error for Error {}
 impl From<crate::utils::grid::Error> for Error {
     fn from(value: crate::utils::grid::Error) -> Self {
         Error::GridError(value)
+    }
+}
+
+impl From<crate::utils::linear_system::LinearSystemError> for Error {
+    fn from(value: crate::utils::linear_system::LinearSystemError) -> Self {
+        Error::LinearSystemError(value)
     }
 }
 
@@ -68,7 +75,8 @@ impl Display for Error {
         write!(f, "{}", match self {
             Error::Parse(message) => format!("Cannot parse message: \"{message}\""),
             Error::NoSolutionFound => "No solution has been found".to_string(),
-            Error::GridError(v) => format!("{}", v)
+            Error::GridError(v) => format!("{}", v),
+            Error::LinearSystemError(v) => format!("{}", v)
         })
     }
 }
