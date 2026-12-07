@@ -23,7 +23,7 @@ impl FromStr for Day {
     type Err = crate::aoc::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        
+
         let instructions = s.lines()
             .map(|line| { match &line.split(&[' ', ',']).collect::<Vec<&str>>()[..] {
                 [identifier, "is", "at", x_position, y_position] => Instruction::Absolute(identifier.to_string(), Vec2::new(isize::from_str(x_position).unwrap_or(0), isize::from_str(y_position).unwrap_or(0)))
@@ -31,7 +31,7 @@ impl FromStr for Day {
             .collect::<Result<Vec<_>, _>>()?;
     }
 }
-
+†
 
 impl crate::aoc::Day for Day {
     type Output = String;
