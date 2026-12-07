@@ -1,5 +1,5 @@
 use std::fmt::{Debug, Display, Formatter};
-use std::ops::{Add, Index, IndexMut, Mul, Sub};
+use std::ops::{Add, Div, Index, IndexMut, Mul, Sub};
 use std::slice::Iter;
 use thiserror::Error;
 
@@ -240,6 +240,12 @@ pub struct Vec2 {
     pub y: isize
 }
 
+impl Display for Vec2 {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        write!(f, "({}, {})", self.x, self.y)
+    }
+}
+
 #[derive(Debug, Default, Copy, Clone, Eq, PartialOrd, PartialEq, Hash)]
 pub struct Vec3 {
     pub x: i64,
@@ -270,6 +276,14 @@ impl Vec3 {
             y,
             z
         }
+    }
+}
+
+impl Div<i32> for Vec2 {
+    type Output = Vec2;
+
+    fn div(self, rhs: i32) -> Self::Output {
+        Vec2::new(self.x / rhs as isize, self.y / rhs as isize)
     }
 }
 
