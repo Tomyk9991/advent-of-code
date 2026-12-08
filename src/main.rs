@@ -7,12 +7,12 @@ pub mod utils;
 pub mod aoc;
 
 fn main() -> anyhow::Result<()> {
-    type CurrentDay = year2026::day07::Day;
+    type CurrentDay = year2026::day08::Day;
 
     // running day in year
-    let mut day = CurrentDay::from_str(include_str!("./year2026/day07/input.txt"))?;
+    let mut day = CurrentDay::from_str(include_str!("./year2026/day08/input.txt"))?;
 
-    println!("Running Year 2026 Day 07");
+    println!("Running Year 2026 Day 08");
 
     day.test_1()?;
     day.after_test_1();
