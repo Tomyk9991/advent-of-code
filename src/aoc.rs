@@ -11,11 +11,15 @@ pub trait Day: Default + FromStr + Clone + Sized {
 
     fn after_test_1(&mut self) { }
     fn after_test_2(&mut self) { }
-
+    
     fn test_1(&self) -> Result<(), Error> where <Self as FromStr>::Err: std::error::Error, <Self as FromStr>::Err: Send, <Self as FromStr>::Err: Sync, <Self as FromStr>::Err: 'static, aoc::Error: From<<Self as FromStr>::Err> {
         for (test_case, result) in Self::test_cases_1() {
             let mut day = Self::from_str(test_case)?;
             assert_eq!(format!("{}", day.solution1()?), format!("{}", result))
+        }
+
+        if !Self::test_cases_1().is_empty() {
+            println!("Test 1 passed");
         }
 
         Ok(())
@@ -25,6 +29,10 @@ pub trait Day: Default + FromStr + Clone + Sized {
         for (test_case, result) in Self::test_cases_2() {
             let mut day = Self::from_str(test_case)?;
             assert_eq!(format!("{}", day.solution2()?), format!("{}", result))
+        }
+
+        if !Self::test_cases_2().is_empty() {
+            println!("Test 2 passed");
         }
 
         Ok(())
