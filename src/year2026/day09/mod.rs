@@ -140,6 +140,8 @@ L...#...-.
         let solver = LoopSolver::new(self.grid.clone());
         let solved = solver.solve().ok_or(Error::NoSolutionFound)?;
         let solved_grid = solver.to_grid(&solved);
+        
+        println!("{}", solved_grid);
 
         Ok(calculate_milliseconds(solved_grid))
     }
